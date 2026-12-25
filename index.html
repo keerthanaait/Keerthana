@@ -1,0 +1,317 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPN Groceries</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        header { background-color: #2c3e50; color: white; padding: 1rem; text-align: center; }
+        nav { background: #34495e; color: white; display: flex; justify-content: center; padding: 0.5rem; }
+        nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+        .offer-banner { background: #e74c3c; color: white; text-align: center; padding: 2rem; font-size: 1.5rem; font-weight: bold; }
+        .page { display: none; padding: 20px; }
+        .page.active { display: block; }
+        .section-title { font-size: 1.8rem; margin: 20px 0 15px 0; color: #333; border-bottom: 2px solid #27ae60; padding-bottom: 5px; }
+        .category-nav { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .category-btn { background-color: #34495e; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+        .category-btn:hover, .category-btn.active { background-color: #27ae60; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .product-card { background: white; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .price { color: #27ae60; font-size: 1.2rem; font-weight: bold; margin: 10px 0; }
+        button.add-btn { background-color: #27ae60; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+        button.add-btn:hover { background-color: #2ecc71; }
+        #cart-section { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .delete-btn { background-color: #c0392b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+        .delete-btn:hover { background-color: #e74c3c; }
+        #cart-total { margin-top: 20px; font-size: 1.4rem; font-weight: bold; text-align: center; color: #2c3e50; }
+        .button-group { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .more-btn { background-color: #3498db; color: white; border: none; padding: 12px 20px; font-size: 1.1rem; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .more-btn:hover { background-color: #2980b9; }
+        .checkout-container, .payment-container { background: white; padding: 20px; margin-top: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 500px; margin-left: auto; margin-right: auto; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        .action-btn { background-color: #e67e22; color: white; border: none; padding: 12px 20px; font-size: 1.2rem; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; }
+        .action-btn:hover { background-color: #d35400; }
+        #otp-section, #payment-page { display: none; }
+        .location-btn { background-color: #27ae60; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; margin-top: 5px; }
+        .location-btn:hover { background-color: #2ecc71; }
+        #qr-code { text-align: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MPN Groceries</h1>
+</header>
+
+<nav>
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#" onclick="showPage('products')">Products</a>
+    <a href="#" onclick="showPage('snacks')">Snacks</a>
+    <a href="#" onclick="showPage('cart')">Cart & Checkout</a>
+</nav>
+
+<div class="offer-banner">
+    🔥 Special Discount! 20% Off on First Order! 🌾🥛
+</div>
+
+<!-- Home Page -->
+<div id="home" class="page active">
+    <div class="section-title">Home Essentials</div>
+    <div class="product-grid">
+        <div class="product-card">
+            <h3>Fresh Milk (1L)</h3>
+            <p class="price">₹40</p>
+            <button class="add-btn" onclick="addToCart('Fresh Milk (1L)', 40)">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <h3>Sugar (1kg)</h3>
+            <p class="price">₹50</p>
+            <button class="add-btn" onclick="addToCart('Sugar (1kg)', 50)">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <h3>Coffee Powder (500g)</h3>
+            <p class="price">₹300</p>
+            <button class="add-btn" onclick="addToCart('Coffee Powder (500g)', 300)">Add to Cart</button>
+        </div>
+    </div>
+</div>
+
+<!-- Products Page -->
+<div id="products" class="page">
+    <div class="section-title">All Products & Categories</div>
+    <div class="category-nav">
+        <button class="category-btn active" onclick="filterCategory(this, 'all')">All Products</button>
+        <button class="category-btn" onclick="filterCategory(this, 'spices')">Spices</button>
+        <button class="category-btn" onclick="filterCategory(this, 'rices-dals')">Rices & Dals</button>
+        <button class="category-btn" onclick="filterCategory(this, 'wheat-flours')">Wheat & Flours</button>
+        <button class="category-btn" onclick="filterCategory(this, 'fruits')">Fruits</button>
+        <button class="category-btn" onclick="filterCategory(this, 'vegetables')">Vegetables</button>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+        <div class="product-card" data-category="spices">
+            <h3>Red Chilli Powder (200g)</h3>
+            <p class="price">₹80</p>
+            <button class="add-btn" onclick="addToCart('Red Chilli Powder (200g)', 80)">Add to Cart</button>
+        </div>
+        <div class="product-card" data-category="spices">
+            <h3>Turmeric Powder (200g)</h3>
+            <p class="price">₹50</p>
+            <button class="add-btn" onclick="addToCart('Turmeric Powder (200g)', 50)">Add to Cart</button>
+        </div>
+        <div class="product-card" data-category="spices">
+            <h3>Coriander Powder (200g)</h3>
+            <p class="price">₹70</p>
+            <button class="add-btn" onclick="addToCart('Coriander Powder (200g)', 70)">Add to Cart</button>
+        </div>
+        <div class="product-card" data-category="rices-dals">
+            <h3>Toor Dal (1kg)</h3>
+            <p class="price">₹120</p>
+            <button class="add-btn" onclick="addToCart('Toor Dal (1kg)', 120)">Add to Cart</button>
+        </div>
+        <div class="product-card" data-category="rices-dals">
+            <h3>Raw Rice (5kg)</h3>
+            <p class="price">₹300</p>
+            <button class="add-btn" onclick="addToCart('Raw Rice (5kg)', 300)">Add to Cart</button>
+        </div>
+        <div class="product-card" data-category="wheat-flours">
+            <h3>Aashirvaad Atta (1kg)</h3>
+            <p class="price">₹65</p>
+            <button class="add-btn" onclick="addToCart('Aashirvaad Atta (1kg)', 65)">Add to Cart</button>
+        </div>
+        <div class="product-card" data-category="fruits">
+            <h3>Fresh Apples (1kg)</h3>
+            <p class="price">₹180</p>
+            <button class="add-btn" onclick="addToCart('Fresh Apples (1kg)', 180)">Add to Cart</button>
+        </div>
+        <div class="product-card" data-category="vegetables">
+            <h3>Onions (1kg)</h3>
+            <p class="price">₹40</p>
+            <button class="add-btn" onclick="addToCart('Onions (1kg)', 40)">Add to Cart</button>
+        </div>
+        <div class="product-card" data-category="vegetables">
+            <h3>Tomatoes (1kg)</h3>
+            <p class="price">₹50</p>
+            <button class="add-btn" onclick="addToCart('Tomatoes (1kg)', 50)">Add to Cart</button>
+        </div>
+    </div>
+</div>
+
+<!-- Snacks Page -->
+<div id="snacks" class="page">
+    <div class="section-title">Snacks Corner</div>
+    <div class="product-grid">
+        <div class="product-card">
+            <h3>Popcorn (100g)</h3>
+            <p class="price">₹50</p>
+            <button class="add-btn" onclick="addToCart('Popcorn (100g)', 50)">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <h3>Lays Classic Salted (Med)</h3>
+            <p class="price">₹30</p>
+            <button class="add-btn" onclick="addToCart('Lays Classic Salted (Med)', 30)">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <h3>Kurkure Masala Munch</h3>
+            <p class="price">₹20</p>
+            <button class="add-btn" onclick="addToCart('Kurkure Masala Munch', 20)">Add to Cart</button>
+        </div>
+    </div>
+</div>
+
+<!-- Cart & Checkout Page -->
+<div id="cart" class="page">
+    <div class="section-title">Your Cart & Checkout</div>
+    
+    <div id="cart-section">
+        <div id="cart-items-list"></div>
+        <div id="cart-total">Your cart is empty.</div>
+        <div class="button-group">
+            <button class="more-btn" onclick="showPage('products')">Add More Items</button>
+        </div>
+    </div>
+    
+    <div class="checkout-container" id="details-form">
+        <h3>Live Delivery Details</h3>
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+            <label for="address">Live Delivery Address:</label>
+            <input type="text" id="address" placeholder="Click button to get location">
+            <button type="button" class="location-btn" onclick="getLiveLocation()">Get Live Location</button>
+        </div>
+        <div class="form-group">
+            <label for="phone">Phone Number (10 digits):</label>
+            <input type="tel" id="phone" placeholder="Enter 10 digit number">
+            <button type="button" class="location-btn" onclick="sendOTP()">Send OTP</button>
+        </div>
+        
+        <div id="otp-section">
+            <div class="form-group">
+                <label for="otp">Enter OTP:</label>
+                <input type="text" id="otp" placeholder="Enter 4-digit OTP">
+            </div>
+            <button class="action-btn" onclick="verifyOTP()">Verify & Pay Now</button>
+        </div>
+    </div>
+
+    <!-- Payment Page Section -->
+    <div class="payment-container" id="payment-page">
+        <h3>Complete Your Payment</h3>
+        <p>Total Amount to Pay: <span id="pay-amount" style="font-weight: bold; color: green;">₹0</span></p>
+        <div id="qr-code">
+            <h4>Scan QR Code to Pay</h4>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PaymentToMPNGroceries" alt="Payment QR Code">
+        </div>
+        <p style="margin-top: 15px; font-size: 0.9rem; color: #666;">Take a screenshot and complete payment via GPay, PhonePe, or Paytm.</p>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    let generatedOTP = "";
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+    }
+
+    function addToCart(productName, price) {
+        cart.push({ id: Date.now(), name: productName, price: price });
+        renderCart();
+    }
+
+    function removeFromCart(itemId) {
+        cart = cart.filter(item => item.id !== itemId);
+        renderCart();
+    }
+
+    function renderCart() {
+        const listElement = document.getElementById('cart-items-list');
+        const totalElement = document.getElementById('cart-total');
+        listElement.innerHTML = '';
+        
+        if (cart.length === 0) {
+            totalElement.innerHTML = 'Your cart is empty.';
+            return;
+        }
+
+        let total = 0;
+        cart.forEach(item => {
+            total += item.price;
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'cart-item';
+            itemDiv.innerHTML = `
+                <span>${item.name} - ₹${item.price}</span>
+                <button class="delete-btn" onclick="removeFromCart(${item.id})">Delete</button>
+            `;
+            listElement.appendChild(itemDiv);
+        });
+
+        totalElement.innerHTML = `Total Items: ${cart.length} | Total Price: ₹${total}`;
+    }
+
+    function filterCategory(button, category) {
+        document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+
+        const products = document.querySelectorAll('.product-card[data-category]');
+        products.forEach(product => {
+            if (category === 'all' || product.getAttribute('data-category') === category) {
+                product.style.display = 'block';
+            } else {
+                product.style.display = 'none';
+            }
+        });
+    }
+
+    function getLiveLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(position => {
+                const lat = position.coords.latitude.toFixed(4);
+                const lng = position.coords.longitude.toFixed(4);
+                document.getElementById('address').value = `Live Location: Lat ${lat}, Lng ${lng}`;
+            }, error => {
+                alert('Unable to retrieve your location. Please enter address manually.');
+            });
+        } else {
+            alert('Geolocation is not supported by your browser.');
+        }
+    }
+
+    function sendOTP() {
+        const phone = document.getElementById('phone').value;
+        if (phone.length !== 10 || isNaN(phone)) {
+            alert('Please enter a valid 10-digit phone number.');
+            return;
+        }
+        generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+        alert(`Mock OTP sent to ${phone}: ${generatedOTP}`);
+        document.getElementById('otp-section').style.display = 'block';
+    }
+
+    function verifyOTP() {
+        const userOTP = document.getElementById('otp').value;
+        if (userOTP === generatedOTP) {
+            alert('OTP Verified Successfully!');
+            document.getElementById('details-form').style.display = 'none';
+            
+            let total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('pay-amount').innerText = '₹' + total;
+            document.getElementById('payment-page').style.display = 'block';
+        } else {
+            alert('Invalid OTP. Please try again.');
+        }
+    }
+</script>
+
+</body>
+</html>
+```
